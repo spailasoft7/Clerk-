@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Spailã App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Clerk -->
+  <script
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_Y29oZXJlbnQtamF3ZmlzaC03My5jbGVyay5hY2NvdW50cy5kZXYk"
+    src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js">
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #111, #1e1e1e);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    #login, #app {
+      margin-top: 20px;
+    }
+
+    #app {
+      display: none;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      background: #00c853;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .loader {
+      margin-top: 20px;
+      font-size: 14px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Spailã Hybrid App</h1>
+
+    <div id="loader" class="loader">Loading authentication...</div>
+
+    <div id="login"></div>
+
+    <div id="app">
+      <h2>Main App</h2>
+      <p id="user-info"></p>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    window.addEventListener("load", async () => {
+
+      await window.Clerk.load();
+
+      document.getElementById("loader").style.display = "none";
+
+      if (window.Clerk.user) {
+        showApp();
+      } else {
+        window.Clerk.mountSignIn(
+          document.getElementById("login"),
+          {
+            appearance: {
+              elements: {
+                card: {
+                  backgroundColor: "#222"
+                }
+              }
+            }
+          }
+        );
+      }
+
+    });
+
+    function showApp() {
+      document.getElementById("login").style.display = "none";
+      document.getElementById("app").style.display = "block";
+
+      const user = window.Clerk.user;
+
+      document.getElementById("user-info").innerHTML =
+        "Logged in as:<br><strong>" +
+        user.primaryEmailAddress.emailAddress +
+        "</strong>";
+
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await window.Clerk.signOut();
+        location.reload();
+      });
+    }
+
+    window.Clerk?.addListener(({ user }) => {
+      if (user) showApp();
+    });
+  </script>
+
+</body>
+</html>
